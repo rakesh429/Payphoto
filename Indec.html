@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Upload Photo & Pay ₹5</title>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+body {
+    font-family: Arial;
+    background: #f3f3f3;
+    text-align: center;
+    padding: 40px;
+}
+.box {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 400px;
+    margin: auto;
+    box-shadow: 0 0 10px #ccc;
+}
+button {
+    background: #3399ff;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+input {
+    margin: 10px;
+}
+</style>
+</head>
+
+<body>
+<div class="box">
+    <h2>Upload Photo & Pay ₹5</h2>
+
+    <input type="file" id="photo" accept="image/*"><br><br>
+    <button onclick="payNow()">Pay ₹5 & Upload</button>
+
+    <p id="status"></p>
+</div>
+
+<script>
+function payNow() {
+    var file = document.getElementById("photo").files[0];
+    if (!file) {
+        alert("Please select a photo");
+        return;
+    }
+
+    var options = {
+        "key": "YOUR_RAZORPAY_KEY",
+        "amount": "500",   // 500 paise = ₹5
+        "currency": "INR",
+        "name": "Photo Upload",
+        "description": "Pay ₹5 to upload photo",
+        "handler": function (response){
+            uploadPhoto(response.razorpay_payment_id);
+        }
+    };
+    var rzp = new Razorpay(options);
+    rzp.open();
+}
+
+function uploadPhoto(payment_id) {
+    var file = document.getElementById("photo").files[0];
+    var formData = new FormData();
+    formData.append("photo", file);
+    formData.append("payment_id", payment_id);
+
+    fetch("upload.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.text())
+    .then(data => {
+        document.getElementById("status").innerHTML = "✅ Photo sent successfully!";
+    });
+}
+</script>
+
+</body>
+</html>
